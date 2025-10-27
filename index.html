@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M1 Floor Plan Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-home text-3xl"></i>
+                    <h1 class="text-3xl font-bold">M1 Floor Plan Generator</h1>
+                </div>
+                <div class="text-sm">
+                    <i class="fas fa-microchip mr-2"></i>
+                    Optimized for Apple Silicon
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Generator Form -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-lg shadow-lg p-8 card-hover">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-magic mr-2 text-blue-500"></i>
+                    Generate Your Floor Plan
+                </h2>
+                
+                <form id="floorPlanForm" class="space-y-6">
+                    <!-- Prompt Input -->
+                    <div>
+                        <label for="prompt" class="block text-sm font-medium text-gray-700 mb-2">
+                            Describe your ideal floor plan
+                        </label>
+                        <textarea 
+                            id="prompt" 
+                            name="prompt"
+                            rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="e.g., Modern 3-bedroom apartment with open concept kitchen and living room..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Style -->
+                        <div>
+                            <label for="style" class="block text-sm font-medium text-gray-700 mb-2">
+                                Architectural Style
+                            </label>
+                            <select id="style" name="style" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="modern">Modern</option>
+                                <option value="traditional">Traditional</option>
+                                <option value="minimalist">Minimalist</option>
+                                <option value="luxury">Luxury</option>
+                                <option value="industrial">Industrial</option>
+                            </select>
+                        </div>
+
+                        <!-- Output Size -->
+                        <div>
+                            <label for="output_size" class="block text-sm font-medium text-gray-700 mb-2">
+                                Image Size
+                            </label>
+                            <select id="output_size" name="output_size" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="256">256x256 (Fast)</option>
+                                <option value="512" selected>512x512 (Balanced)</option>
+                                <option value="768">768x768 (High Quality)</option>
+                            </select>
+                        </div>
+
+                        <!-- Inference Steps -->
+                        <div>
+                            <label for="num_inference_steps" class="block text-sm font-medium text-gray-700 mb-2">
+                                Quality Level
+                            </label>
+                            <select id="num_inference_steps" name="num_inference_steps" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="10">Fast (10 steps)</option>
+                                <option value="20" selected>Balanced (20 steps)</option>
+                                <option value="30">High Quality (30 steps)</option>
+                                <option value="50">Ultra Quality (50 steps)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Features -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Special Features
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" name="features" value="open concept" class="mr-2">
+                                <span class="text-sm">Open Concept</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="features" value="large windows" class="mr-2">
+                                <span class="text-sm">Large Windows</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="features" value="balcony" class="mr-2">
+                                <span class="text-sm">Balcony</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="features" value="walk-in closet" class="mr-2">
+                                <span class="text-sm">Walk-in Closet</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div class="flex justify-center">
+                        <button 
+                            type="submit" 
+                            id="generateBtn"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 flex items-center space-x-2"
+                        >
+                            <i class="fas fa-magic"></i>
+                            <span>Generate Floor Plan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden bg-white rounded-lg shadow-lg p-8 mt-6 text-center">
+                <div class="loading-spinner mx-auto mb-4"></div>
+                <p class="text-gray-600">Generating your floor plan...</p>
+                <p class="text-sm text-gray-500 mt-2">This may take 15-60 seconds depending on quality settings</p>
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="hidden bg-white rounded-lg shadow-lg p-8 mt-6 fade-in">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    Your Floor Plan is Ready!
+                </h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Generated Image -->
+                    <div>
+                        <img id="generatedImage" src="" alt="Generated Floor Plan" class="w-full rounded-lg shadow-md">
+                    </div>
+                    
+                    <!-- Download and Info -->
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-800 mb-2">Generation Details</h4>
+                            <div id="generationInfo" class="text-sm text-gray-600 space-y-1">
+                                <!-- Generation info will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <button 
+                                id="downloadBtn"
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center space-x-2"
+                            >
+                                <i class="fas fa-download"></i>
+                                <span>Download PNG</span>
+                            </button>
+                            
+                            <button 
+                                id="generateAnotherBtn"
+                                class="w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center space-x-2"
+                            >
+                                <i class="fas fa-plus"></i>
+                                <span>Generate Another</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Example Prompts -->
+            <div class="bg-white rounded-lg shadow-lg p-8 mt-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                    Example Prompts
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer example-prompt">
+                        <h4 class="font-semibold text-gray-800">Modern Apartment</h4>
+                        <p class="text-sm text-gray-600 mt-1">Modern 3-bedroom apartment with open concept kitchen and living room</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer example-prompt">
+                        <h4 class="font-semibold text-gray-800">Single Story House</h4>
+                        <p class="text-sm text-gray-600 mt-1">Single-story house blueprint with 2 bathrooms and master suite</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer example-prompt">
+                        <h4 class="font-semibold text-gray-800">Minimalist Loft</h4>
+                        <p class="text-sm text-gray-600 mt-1">Minimalist loft with industrial design and large windows</p>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer example-prompt">
+                        <h4 class="font-semibold text-gray-800">Luxury Penthouse</h4>
+                        <p class="text-sm text-gray-600 mt-1">Luxury 4-bedroom penthouse with panoramic views and modern amenities</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 M1 Floor Plan Generator. Optimized for Apple Silicon.</p>
+            <p class="text-sm text-gray-400 mt-2">Powered by Stable Diffusion and Metal Performance Shaders</p>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // DOM Elements
+        const form = document.getElementById('floorPlanForm');
+        const loadingState = document.getElementById('loadingState');
+        const results = document.getElementById('results');
+        const generatedImage = document.getElementById('generatedImage');
+        const generationInfo = document.getElementById('generationInfo');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const generateAnotherBtn = document.getElementById('generateAnotherBtn');
+        const promptInput = document.getElementById('prompt');
+        const examplePrompts = document.querySelectorAll('.example-prompt');
+
+        // Current generation data
+        let currentGeneration = null;
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await generateFloorPlan();
+        });
+
+        // Example prompt clicks
+        examplePrompts.forEach(prompt => {
+            prompt.addEventListener('click', () => {
+                const text = prompt.querySelector('p').textContent;
+                promptInput.value = text;
+                promptInput.focus();
+            });
+        });
+
+        // Generate another button
+        generateAnotherBtn.addEventListener('click', () => {
+            results.classList.add('hidden');
+            form.reset();
+            promptInput.focus();
+        });
+
+        // Generate floor plan function
+        async function generateFloorPlan() {
+            try {
+                // Show loading state
+                loadingState.classList.remove('hidden');
+                results.classList.add('hidden');
+                
+                // Collect form data
+                const formData = new FormData(form);
+                const features = Array.from(document.querySelectorAll('input[name="features"]:checked'))
+                    .map(input => input.value);
+                
+                const requestData = {
+                    prompt: formData.get('prompt'),
+                    style: formData.get('style'),
+                    output_size: parseInt(formData.get('output_size')),
+                    num_inference_steps: parseInt(formData.get('num_inference_steps')),
+                    guidance_scale: 7.5,
+                    features: features
+                };
+
+                console.log('Generating with data:', requestData);
+
+                // Make API request
+                const response = await fetch(`${API_BASE_URL}/api/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentGeneration = data;
+                    displayResults(data);
+                } else {
+                    throw new Error(data.message || 'Generation failed');
+                }
+
+            } catch (error) {
+                console.error('Generation error:', error);
+                alert(`Error generating floor plan: ${error.message}`);
+            } finally {
+                loadingState.classList.add('hidden');
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            generatedImage.src = `${API_BASE_URL}${data.image_url}`;
+            
+            generationInfo.innerHTML = `
+                <div><strong>Generation Time:</strong> ${data.generation_time?.toFixed(2)}s</div>
+                <div><strong>Image Size:</strong> ${data.image_url.split('/').pop()}</div>
+                <div><strong>Status:</strong> ${data.message}</div>
+            `;
+            
+            // Set up download button
+            downloadBtn.onclick = () => {
+                window.open(`${API_BASE_URL}${data.download_url}`, '_blank');
+            };
+            
+            results.classList.remove('hidden');
+        }
+
+        // Check API health on load
+        async function checkAPIHealth() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                if (data.model_loaded) {
+                    console.log('✅ API is healthy and model is loaded');
+                } else {
+                    console.warn('⚠️ API is running but model not loaded');
+                }
+            } catch (error) {
+                console.error('❌ API health check failed:', error);
+                alert('Cannot connect to the API server. Please make sure the backend is running on port 8000.');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAPIHealth();
+        });
+    </script>
+</body>
+</html>
